@@ -1,0 +1,16 @@
+{
+ "aerion.vender": "Vendre des Pokémon",
+ "aerion.tms": "Acheter des CT",
+ "aerion.itens": "Acheter des objets",
+ "aerion.batalhar": "Combattre",
+ "aerion.sair": "Quitter",
+ "aerion.preco": "Prix : %s",
+ "aerion.saldo": "Solde : %s",
+ "aerion.confirmar": "Vendre pour %s ? Cliquez encore",
+ "aerion.ilimitado": "Illimité",
+ "aerion.restam": "Restant : %s",
+ "aerion.procurar": "Rechercher...",
+ "aerion.voltar": "Retour",
+ "aerion.vazio": "Rien de disponible",
+ "entity.aerion.humano": "NPC"
+}

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1, "id": "aerion", "version": "2.0.0", "name": "Aerion NPCs",
+  "description": "NPCs loja e treinadores para Cobblemon", "environment": "*",
+  "entrypoints": { "main": ["pt.aerion.AerionMod"], "client": ["pt.aerion.AerionClient"] },
+  "depends": { "minecraft": "1.21.1", "fabric-api": "*", "cobblemon": ">=1.8.0" }
+}
