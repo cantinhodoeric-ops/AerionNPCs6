@@ -59,9 +59,16 @@ public class Balao {
             for (int i = 0; i < linhas.size(); i++) {
                 String l = linhas.get(i);
                 while (mc.font.width(l) < largura - 3) l = " " + l + " ";
-                mc.font.drawInBatch(Component.literal(l), -largura / 2f, (i - linhas.size()) * 10f, 0xFF101010,
-                        false, pose.last().pose(), ctx.consumers(), Font.DisplayMode.NORMAL, 0xF0FFFFFF,
-                        LightTexture.FULL_BRIGHT);
+                float x = -largura / 2f, y = (i - linhas.size()) * 10f;
+                // 1.ª passagem: só o fundo branco
+                mc.font.drawInBatch(Component.literal(l), x, y, 0xFFFFFFFF, false, pose.last().pose(),
+                        ctx.consumers(), Font.DisplayMode.NORMAL, 0xF0FFFFFF, LightTexture.FULL_BRIGHT);
+                // 2.ª passagem: as letras, um pouco mais perto da câmara para o fundo não as tapar
+                pose.pushPose();
+                pose.translate(0, 0, 1);
+                mc.font.drawInBatch(Component.literal(l), x, y, 0xFF101010, false, pose.last().pose(),
+                        ctx.consumers(), Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+                pose.popPose();
             }
             pose.popPose();
         }
