@@ -19,6 +19,7 @@ public class EcrasAdmin {
         private static final String[] SEPARADORES = {"Geral", "Pokémons do NPC", "Batalha",
                 "Vender Pokémons", "TMs", "Itens", "Apagar"};
         private int separador = 0, slot = -1;
+        private String aviso = "";
         private EditBox nome, dialogo, skin, qtd, min, max, preco, stock;
 
         Config(JsonObject d) { super(d); }
@@ -41,7 +42,7 @@ public class EcrasAdmin {
                 max = caixa(dx() + 70, dy() + 96, 40, s("max"), 3);
             } else if (separador == 5) {
                 preco = caixa(dx() + 176, dy() + 18, dw() - 184, "", 12);
-                preco.setHint(Component.literal("5k"));
+                preco.setValue("500");
                 stock = caixa(dx() + 176, dy() + 52, dw() - 184, "-1", 8);
             }
         }
@@ -58,8 +59,13 @@ public class EcrasAdmin {
             texto(g, "Configurar " + s("nome"), dx() + 6, py + 10, OURO);
             if (minecraft.level.getEntity(dados.get("entidade").getAsInt()) instanceof LivingEntity e) {
                 int escala = (int) Math.min(30, 54 / Math.max(0.8f, e.getBbHeight()));
-                InventoryScreen.renderEntityInInventoryFollowsMouse(g, dx() + dw() / 2 - 40, py + 18,
-                        dx() + dw() / 2 + 40, py + 80, escala, 0.0625f, mx, my, e);
+                float f = escala();
+                g.pose().pushPose();
+                g.pose().scale(1 / f, 1 / f, 1);
+                InventoryScreen.renderEntityInInventoryFollowsMouse(g, (int) ((dx() + dw() / 2 - 40) * f),
+                        (int) ((py + 18) * f), (int) ((dx() + dw() / 2 + 40) * f), (int) ((py + 80) * f),
+                        Math.max(1, (int) (escala * f)), 0.0625f, mx * f, my * f, e);
+                g.pose().popPose();
             }
             g.fill(dx(), dy(), dx() + dw(), py + ph - 6, PAINEL);
             switch (separador) {
@@ -91,6 +97,9 @@ public class EcrasAdmin {
                 texto(g, "Skin", dx() + 8, dy() + 56, CINZA);
                 texto(g, "Nick ou URL https (slim URL = braços finos)", dx() + 8, dy() + 74, CINZA);
             }
+            boolean voz = dados.get("voz").getAsBoolean();
+            botao(g, mx, my, dx() + 114, dy() + 90, 100, "Voz: " + (voz ? "SIM" : "NÃO"), voz ? ATIVO : BOTAO,
+                    () -> enviar("admin.voz"));
             botao(g, mx, my, dx() + 8, dy() + 90, 100, "Guardar", ATIVO, () -> enviar("admin.geral",
                     "nome", nome.getValue(), "dialogo", dialogo.getValue(),
                     "skin", skin == null ? "" : skin.getValue()));
@@ -129,7 +138,7 @@ public class EcrasAdmin {
         }
 
         private void itens(GuiGraphics g, int mx, int my) {
-            texto(g, "Inventário", dx() + 8, dy() + 6, CINZA);
+            texto(g, aviso.isEmpty() ? "Clica num item" : aviso, dx() + 8, dy() + 6, aviso.isEmpty() ? CINZA : OURO);
             var inv = minecraft.player.getInventory().items;
             for (int i = 0; i < 36; i++) {
                 int n = i, x = dx() + 8 + (i % 9) * 18, y = dy() + 17 + (i / 9) * 18;
@@ -142,7 +151,14 @@ public class EcrasAdmin {
             texto(g, "Preço", dx() + 176, dy() + 8, CINZA);
             texto(g, "Stock (-1 = ∞)", dx() + 176, dy() + 42, CINZA);
             botao(g, mx, my, dx() + 176, dy() + 72, dw() - 184, "Pôr à venda", ATIVO, () -> {
-                if (slot >= 0) enviar("admin.itemAdd", "slot", slot, "preco", preco.getValue(), "stock", stock.getValue());
+                int quantos = Admin.numero(stock.getValue());
+                if (slot < 0 || inv.get(slot).isEmpty()) aviso = "Clica num item";
+                else if (Admin.preco(preco.getValue()) < 0) aviso = "Escreve o preço";
+                else if (quantos != -1 && quantos < 1) aviso = "Stock inválido";
+                else {
+                    aviso = "";
+                    enviar("admin.itemAdd", "slot", slot, "preco", preco.getValue(), "stock", stock.getValue());
+                }
             });
             JsonArray lista = dados.getAsJsonArray("itens");
             int linhas = Math.max(1, (py + ph - 8 - (dy() + 94)) / 18);

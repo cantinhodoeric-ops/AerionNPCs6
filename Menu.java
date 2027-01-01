@@ -25,6 +25,7 @@ public abstract class Menu extends Screen {
     private final List<Zona> zonas = new ArrayList<>();
     protected JsonObject dados;
     protected int px, py, pw, ph, scroll;
+    private float escala = 1;
 
     protected Menu(JsonObject dados) {
         super(Component.literal(dados.get("nome").getAsString()));
@@ -35,14 +36,28 @@ public abstract class Menu extends Screen {
     void atualizar(JsonObject novos) { dados = novos; rebuildWidgets(); }
 
     @Override protected void init() {
-        pw = Math.min(width - 16, 440);
-        ph = Math.min(height - 16, 250);
-        px = (width - pw) / 2;
-        py = (height - ph) / 2;
+        escala = Math.min(1f, Math.min(width / 456f, height / 266f));
+        int largura = Math.round(width / escala), altura = Math.round(height / escala);
+        pw = Math.min(largura - 16, 440);
+        ph = Math.min(altura - 16, 250);
+        px = (largura - pw) / 2;
+        py = (altura - ph) / 2;
         campos();
     }
 
     protected void campos() {}
+
+    /** Para janelas pequenas que não precisam de encolher. */
+    protected void semEscala() { escala = 1; }
+
+    protected float escala() { return escala; }
+
+    @Override public void render(GuiGraphics g, int mx, int my, float parcial) {
+        g.pose().pushPose();
+        g.pose().scale(escala, escala, 1);
+        super.render(g, (int) (mx / escala), (int) (my / escala), parcial);
+        g.pose().popPose();
+    }
     protected abstract void desenhar(GuiGraphics g, int mx, int my);
 
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float parcial) {
@@ -98,7 +113,8 @@ public abstract class Menu extends Screen {
         ClientPlayNetworking.send(new Rede.Acao(o.toString()));
     }
 
-    @Override public boolean mouseClicked(double mx, double my, int botao) {
+    @Override public boolean mouseClicked(double ratoX, double ratoY, int botao) {
+        double mx = ratoX / escala, my = ratoY / escala;
         if (botao == 0) for (Zona z : zonas) if (z.tem(mx, my)) { z.acao().run(); return true; }
         return super.mouseClicked(mx, my, botao);
     }

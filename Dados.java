@@ -26,6 +26,7 @@ public class Dados {
         public String nome = "NPC";
         public String especie; // null = humano
         public String skin = "";
+        public boolean voz = true;
         public String dialogo = "Olá! Em que posso ajudar?";
         public Batalha batalha = Batalha.DESLIGADA;
         public boolean aleatorio = false;

@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.model.PlayerModel;
@@ -39,7 +39,8 @@ public class AerionClient implements ClientModInitializer {
     private static void receber(Minecraft mc, JsonObject d) {
         String ecra = d.get("ecra").getAsString();
         if (ecra.equals("balao") || ecra.equals("dialogo")) {
-            Balao.mostrar(d.get("entidade").getAsInt(), d.get("texto").getAsString());
+            Balao.mostrar(d.get("entidade").getAsInt(), d.get("nome").getAsString(),
+                    d.get("texto").getAsString(), d.get("voz").getAsBoolean());
             if (ecra.equals("balao")) return;
         }
         Menu novo = switch (ecra) {
@@ -62,7 +63,7 @@ public class AerionClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(AerionMod.HUMANO, Desenho::new);
-        WorldRenderEvents.AFTER_ENTITIES.register(Balao::desenhar);
+        HudRenderCallback.EVENT.register(Balao::desenhar);
         ClientPlayNetworking.registerGlobalReceiver(Rede.Ecra.TIPO,
                 (pacote, contexto) -> receber(contexto.client(), JsonParser.parseString(pacote.json()).getAsJsonObject()));
     }

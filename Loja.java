@@ -49,6 +49,7 @@ public class Loja {
             boolean luta = n.batalha == Dados.Batalha.AO_INTERAGIR;
             JsonObject o = base(p, id, n, luta ? "balao" : "dialogo");
             o.addProperty("texto", texto);
+            o.addProperty("voz", n.voz);
             o.addProperty("vender", !n.compraCategorias.isEmpty());
             o.addProperty("tms", !n.tms.isEmpty());
             o.addProperty("itens", !n.vendas.isEmpty());

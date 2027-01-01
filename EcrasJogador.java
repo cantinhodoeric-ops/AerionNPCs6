@@ -22,6 +22,7 @@ public class EcrasJogador {
 
         @Override protected void init() {
             super.init();
+            semEscala();
             pw = 140;
             int n = 1;
             for (String k : new String[]{"vender", "tms", "itens", "batalha"}) if (dados.get(k).getAsBoolean()) n++;
@@ -187,6 +188,12 @@ public class EcrasJogador {
                 g.fill(px + 8, y, px + 86, y + alt - 1, k.equals(tipo) ? ATIVO : PAINEL);
                 centro(g, Component.translatable("cobblemon.type." + k), px + 47, y + (alt - 9) / 2, 76, BRANCO);
                 zona(px + 8, y, 78, alt - 1, () -> { tipo = k; scroll = 0; });
+            }
+            if (admin) {
+                int y = py + 32 + Loja.TIPOS.length * alt;
+                g.fill(px + 8, y, px + 86, y + 12, 0xFF8A6A1F);
+                centro(g, Component.literal("Todos"), px + 47, y + 2, 76, BRANCO);
+                zona(px + 8, y, 78, 12, () -> enviar("admin.tmTodas"));
             }
         }
     }

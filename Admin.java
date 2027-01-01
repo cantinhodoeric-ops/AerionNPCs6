@@ -15,6 +15,7 @@ public class Admin {
         if (n == null) return;
         JsonObject o = Loja.base(p, id, n, "config");
         o.addProperty("dialogo", n.dialogo);
+        o.addProperty("voz", n.voz);
         o.addProperty("skin", n.skin == null ? "" : n.skin);
         o.addProperty("humano", n.especie == null);
         o.addProperty("batalha", n.batalha.name());
@@ -59,6 +60,16 @@ public class Admin {
                     for (Loja.Tm t : Loja.todasTms())
                         if (t.golpe().equals(golpe)) n.tms.put(golpe, preco >= 0 ? preco : t.preco());
                 }
+                Dados.guardar();
+                abrirTms(p, id, n);
+                return;
+            }
+            case "voz" -> n.voz = !n.voz;
+            case "tmTodas" -> {
+                List<Loja.Tm> todas = Loja.todasTms();
+                // Se já estão todas à venda, o botão desliga-as
+                if (todas.stream().allMatch(t -> n.tms.containsKey(t.golpe()))) n.tms.clear();
+                else todas.forEach(t -> n.tms.putIfAbsent(t.golpe(), t.preco()));
                 Dados.guardar();
                 abrirTms(p, id, n);
                 return;
@@ -133,7 +144,9 @@ public class Admin {
 
     /** Aceita 5000, 5k, 1.5k ou 1,5k. */
     static long preco(String s) {
-        s = s.toLowerCase(Locale.ROOT).trim().replace(',', '.');
+        s = s.toLowerCase(Locale.ROOT).trim().replace(" ", "");
+        if (!s.endsWith("k") && s.matches("\\d{1,3}([.,]\\d{3})+")) s = s.replace(".", "").replace(",", "");
+        s = s.replace(',', '.');
         int mult = 1;
         if (s.endsWith("k")) { mult = 1000; s = s.substring(0, s.length() - 1); }
         if (!s.matches("\\d{1,12}(\\.\\d{1,3})?")) return -1;
